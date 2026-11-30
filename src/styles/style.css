@@ -1,0 +1,338 @@
+/* ============================================================
+   پاسخ‌برگ تستی — طراحی بر پایه فرم‌های چاپی OMR
+   سطح: کاغذ استخوانی | مرکب: مشکی مدادی | آبی فرم | سبز/قررمز نتیجه
+   ============================================================ */
+
+:root {
+  --paper: #fafaf7;
+  --sheet: #ffffff;
+  --rule: #e7e5df;
+  --ink: #12141a;
+  --muted: #6b6b63;
+  --form: #2563eb;
+  --form-soft: #93c5fd;
+  --form-deep: #1e3a8a;
+  --ok: #16a34a;
+  --ok-soft: #dcfce7;
+  --bad: #dc2626;
+  --bad-soft: #fee2e2;
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* هیچ‌گاه اسکرول افقی نداشته باشیم — حتی در گوشی‌های خیلی باریک */
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: "Vazirmatn", "Vazirmatn Fallback", system-ui, -apple-system, Tahoma, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+  text-rendering: optimizeLegibility;
+}
+
+/* ارقام فارسی با عرض ثابت — ستون آمار و شماره سؤال‌ها هم‌تراز می‌مانند */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* --- نوار علامت‌گذاری OMR لبه کاغذ -------------------------------- */
+.omr-strip {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 9px;
+  z-index: 40;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(18, 20, 26, 0.82) 0 9px,
+    transparent 9px 30px
+  );
+  opacity: 0.55;
+}
+@media (max-width: 340px) {
+  .omr-strip {
+    width: 6px;
+  }
+}
+
+/* --- ورقه اصلی ----------------------------------------------------- */
+.sheet {
+  background-color: var(--sheet);
+  border: 1px solid var(--rule);
+  box-shadow:
+    0 1px 0 rgba(18, 20, 26, 0.04),
+    0 12px 30px -22px rgba(18, 20, 26, 0.35);
+}
+
+/* --- ردیف فرم سؤال ------------------------------------------------- */
+.qrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--rule);
+}
+.qrow:last-child {
+  border-bottom: 0;
+}
+.qnum {
+  font-weight: 900;
+  font-size: 17px;
+  letter-spacing: 0.01em;
+  min-width: 2.6em;
+  text-align: center;
+  white-space: nowrap;
+}
+.qcolon {
+  color: var(--muted);
+  font-weight: 700;
+}
+.leader {
+  flex: 1 1 auto;
+  min-width: 10px;
+  height: 3px;
+  align-self: center;
+  background-image: radial-gradient(circle at center, var(--rule) 1.2px, transparent 1.3px);
+  background-size: 7px 3px;
+  background-repeat: repeat-x;
+}
+.opts {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+}
+
+/* --- کپسول گزینه --------------------------------------------------- */
+.capsule {
+  position: relative;
+  min-width: 44px;
+  height: 42px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 2px solid var(--form-soft);
+  background-color: #ffffff;
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease-out,
+    border-color 0.18s ease-out,
+    box-shadow 0.18s ease-out,
+    transform 0.12s ease-out;
+}
+.capsule:active {
+  transform: scale(0.93);
+}
+.capsule[data-state="selected"],
+.capsule[data-state="key"] {
+  background-color: var(--ok);
+  border-color: var(--ok);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.capsule[data-state="wrong"] {
+  background-color: var(--bad);
+  border-color: var(--bad);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+.capsule:focus-visible {
+  outline: 3px solid var(--form);
+  outline-offset: 2px;
+}
+
+/* --- دکمه‌ها -------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease-out,
+    transform 0.12s ease-out,
+    opacity 0.15s;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background-color: var(--form);
+  color: #fff;
+}
+.btn-primary:not(:disabled):hover {
+  background-color: var(--form-deep);
+}
+.btn-ghost {
+  background-color: #fff;
+  border-color: var(--form-soft);
+  color: var(--form-deep);
+}
+.btn-ghost:not(:disabled):hover {
+  background-color: #eff6ff;
+}
+.btn-danger {
+  background-color: #fff;
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.btn-danger:not(:disabled):hover {
+  background-color: var(--bad-soft);
+}
+.btn-ok {
+  background-color: var(--ok);
+  color: #fff;
+}
+.btn:focus-visible {
+  outline: 3px solid var(--form);
+  outline-offset: 2px;
+}
+
+/* --- فیلد ورودی ---------------------------------------------------- */
+.field {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 14px;
+  border: 2px solid var(--rule);
+  background: #fff;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--form);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+.field[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+
+/* --- ریل چسبان بالا ------------------------------------------------ */
+.stickybar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(250, 250, 247, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* --- حرکت ----------------------------------------------------------- */
+.screen {
+  animation: slide-in 0.22s ease-out both;
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.pop {
+  animation: pop 0.2s ease-out both;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .pop,
+  .capsule,
+  .btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* --- گوشی‌های باریک (عرض کمتر از ۳۶۰ پیکسل) ------------------------- */
+@media (max-width: 359px) {
+  .qrow {
+    gap: 5px;
+  }
+  .qnum {
+    min-width: 2.1em;
+    font-size: 15.5px;
+  }
+  .leader {
+    min-width: 4px;
+  }
+  .opts {
+    gap: 4px;
+  }
+  .capsule {
+    min-width: 38px;
+    height: 40px;
+    padding: 0 9px;
+    font-size: 15.5px;
+  }
+  body {
+    font-size: 15px;
+  }
+}
+
+/* --- اسکرول‌بار ظریف ------------------------------------------------ */
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border-radius: 99px;
+}

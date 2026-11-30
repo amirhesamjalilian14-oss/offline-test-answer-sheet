@@ -1,0 +1,21 @@
+{
+  "name": "پاسخ‌برگ تستی",
+  "short_name": "پاسخ‌برگ",
+  "description": "برگه پاسخ چهارگزینه‌ای تستی — کاملاً آفلاین و فارسی",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAFAF7",
+  "theme_color": "#FAFAF7",
+  "icons": [
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
