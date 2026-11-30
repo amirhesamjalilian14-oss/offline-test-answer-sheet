@@ -127,6 +127,15 @@ jobs:
           unzip -p "out/$APK_NAME" assets/public/index.html | grep -q "Vazirmatn"
           ls -lh "out/$APK_NAME"
           sha256sum "out/$APK_NAME" | tee "out/$APK_NAME.sha256"
+          # خلاصه نتایج به‌صورت Annotation (در صفحه اجرای Workflow و از طریق API قابل مشاهده است)
+          PKG=$(grep -o "package: [^']*'[^']*' versionCode='[^']*' versionName='[^']*'" badging.txt)
+          SDK=$(grep -E "^(minSdkVersion|sdkVersion|targetSdkVersion)" badging.txt | tr '\n' ' ')
+          SIGNER=$("$BT/apksigner" verify --print-certs "out/$APK_NAME" | grep -m1 "certificate DN" | sed 's/^.*DN: //')
+          ASSETS=$(unzip -l "out/$APK_NAME" | grep -E "assets/(public/|capacitor)" | awk '{print $4" ("$1" B)"}' | tr '\n' ' ')
+          echo "::notice title=APK built::$APK_NAME ($VARIANT) size=$(stat -c%s out/$APK_NAME) B sha256=$(cut -d' ' -f1 out/$APK_NAME.sha256)"
+          echo "::notice title=APK package::$PKG label='$LABEL' $SDK"
+          echo "::notice title=APK signature::apksigner verify OK — signer: $SIGNER"
+          echo "::notice title=APK bundled web assets::$ASSETS"
 
       - name: 10) Upload APK artifact
         uses: actions/upload-artifact@v7
